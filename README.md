@@ -64,9 +64,11 @@ Edge cases: empty text is rejected (422); fewer sentences than requested (or a s
 
 - `text`: required, not empty, at most **20 000 characters**.
 - `max_sentences`: 1 to 10 (default 3).
+- Request body: at most **256 KB**; larger bodies get **413** before they are parsed.
 - Invalid input returns **422**.
 - **10 requests per minute per IP** (`slowapi`); exceeding it returns **429** with `{"detail": "Rate limit exceeded: ..."}`.
-- The client IP is read from `X-Forwarded-For`, counted from the right so it cannot be spoofed. Set `TRUSTED_PROXY_HOPS` (default `1`) to the number of proxies in front of the app. Behind Cloudflare you can set `CLIENT_IP_HEADER=cf-connecting-ip` instead; only do this if the app is reachable exclusively through Cloudflare, otherwise the header can be spoofed.
+- The client IP is read from `X-Forwarded-For`, counted from the right so it cannot be spoofed. Set `TRUSTED_PROXY_HOPS` (default `1`) to the number of proxies in front of the app. Optional `CLIENT_IP_HEADER` (off by default): behind Cloudflare you can set `CLIENT_IP_HEADER=cf-connecting-ip` instead; only do this if the app is reachable exclusively through Cloudflare, otherwise the header can be spoofed.
+- Responses include `X-RateLimit-*` headers.
 - CORS allows only `GET` and `POST`.
 - The limiter is in memory and per process: run a single worker (the default in the Dockerfile).
 - No secrets in the repo; `.env`, `.venv` and `__pycache__` are git-ignored.
@@ -76,7 +78,7 @@ Edge cases: empty text is rejected (422); fewer sentences than requested (or a s
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # use requirements.txt for runtime only
 uvicorn app.main:app --reload --port 7860
 ```
 
