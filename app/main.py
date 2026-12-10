@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -13,18 +15,20 @@ from .summarizer import METHOD, summarize
 RATE_LIMIT = "10/minute"
 
 
-def client_ip(request: Request) -> str:
-    """Client IP for rate limiting.
+# Number of trusted reverse proxies in front of the app (Hugging Face Spaces,
+# Render: 1). Each proxy appends the address it received the request from, so
+# the real client is the Nth entry from the *right*; anything further left is
+# client-controlled and could be spoofed to dodge the rate limit.
+TRUSTED_PROXY_HOPS = max(1, int(os.environ.get("TRUSTED_PROXY_HOPS", "1")))
 
-    Behind a proxy (Hugging Face Spaces, Render) the TCP peer is the proxy, so
-    the real client is the first entry of X-Forwarded-For. Direct connections
-    fall back to the socket address.
-    """
+
+def client_ip(request: Request) -> str:
+    """Client IP used as the rate-limit key (proxy-aware, spoof-resistant)."""
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
-        first = forwarded.split(",")[0].strip()
-        if first:
-            return first
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        if hops:
+            return hops[-min(TRUSTED_PROXY_HOPS, len(hops))]
     return request.client.host if request.client else "unknown"
 
 
@@ -38,8 +42,9 @@ app = FastAPI(
 app.state.limiter = limiter
 
 
+# Must be a plain (sync) function: slowapi's middleware ignores async handlers.
 @app.exception_handler(RateLimitExceeded)
-async def rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+def rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
     return JSONResponse(
         status_code=429,
         content={"detail": "Rate limit exceeded: maximum 10 requests per minute per IP. Try again shortly."},
