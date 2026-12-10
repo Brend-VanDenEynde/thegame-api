@@ -100,3 +100,20 @@ def test_cors_only_get_and_post(client):
 
 def test_docs_available(client):
     assert client.get("/docs").status_code == 200
+
+
+def test_client_ip_header_takes_precedence(monkeypatch):
+    from starlette.requests import Request
+
+    from app import main
+
+    monkeypatch.setattr(main, "CLIENT_IP_HEADER", "cf-connecting-ip")
+
+    def make(headers):
+        return Request({"type": "http", "headers": [(k.encode(), v.encode()) for k, v in headers.items()],
+                        "client": ("10.0.0.1", 1234)})
+
+    both = make({"cf-connecting-ip": "5.5.5.5", "x-forwarded-for": "6.6.6.6, 7.7.7.7"})
+    assert main.client_ip(both) == "5.5.5.5"
+    # header missing -> falls back to X-Forwarded-For handling
+    assert main.client_ip(make({"x-forwarded-for": "6.6.6.6, 7.7.7.7"})) == "7.7.7.7"

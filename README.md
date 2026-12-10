@@ -66,7 +66,7 @@ Edge cases: empty text is rejected (422); fewer sentences than requested (or a s
 - `max_sentences`: 1 to 10 (default 3).
 - Invalid input returns **422**.
 - **10 requests per minute per IP** (`slowapi`); exceeding it returns **429** with `{"detail": "Rate limit exceeded: ..."}`.
-- The client IP is read from `X-Forwarded-For`, counted from the right so it cannot be spoofed. Set `TRUSTED_PROXY_HOPS` (default `1`) to the number of proxies in front of the app.
+- The client IP is read from `X-Forwarded-For`, counted from the right so it cannot be spoofed. Set `TRUSTED_PROXY_HOPS` (default `1`) to the number of proxies in front of the app. Behind Cloudflare you can set `CLIENT_IP_HEADER=cf-connecting-ip` instead; only do this if the app is reachable exclusively through Cloudflare, otherwise the header can be spoofed.
 - CORS allows only `GET` and `POST`.
 - The limiter is in memory and per process: run a single worker (the default in the Dockerfile).
 - No secrets in the repo; `.env`, `.venv` and `__pycache__` are git-ignored.

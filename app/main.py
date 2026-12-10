@@ -22,8 +22,18 @@ RATE_LIMIT = "10/minute"
 TRUSTED_PROXY_HOPS = max(1, int(os.environ.get("TRUSTED_PROXY_HOPS", "1")))
 
 
+# Optional: name of a header that a trusted CDN sets to the real client IP,
+# e.g. "cf-connecting-ip" behind Cloudflare. Off by default because the header
+# is spoofable if clients can reach the app without going through the CDN.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "").strip().lower()
+
+
 def client_ip(request: Request) -> str:
     """Client IP used as the rate-limit key (proxy-aware, spoof-resistant)."""
+    if CLIENT_IP_HEADER:
+        value = request.headers.get(CLIENT_IP_HEADER, "").strip()
+        if value:
+            return value
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
         hops = [h.strip() for h in forwarded.split(",") if h.strip()]
