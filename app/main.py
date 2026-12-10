@@ -88,3 +88,18 @@ def summarize_endpoint(request: Request, body: SummarizeRequest) -> SummarizeRes
         input_chars=len(body.text),
         method=METHOD,
     )
+
+
+# TEMPORARY DEBUG ENDPOINT: remove after diagnosing the rate-limit key.
+@app.get("/debug/ip", include_in_schema=False)
+@limiter.exempt
+def debug_ip(request: Request) -> dict:
+    return {
+        "key_used": client_ip(request),
+        "client_ip_header_setting": CLIENT_IP_HEADER,
+        "trusted_proxy_hops": TRUSTED_PROXY_HOPS,
+        "peer": request.client.host if request.client else None,
+        "cf-connecting-ip": request.headers.get("cf-connecting-ip"),
+        "x-forwarded-for": request.headers.get("x-forwarded-for"),
+        "x-real-ip": request.headers.get("x-real-ip"),
+    }
