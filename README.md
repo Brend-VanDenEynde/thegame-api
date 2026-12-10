@@ -44,7 +44,7 @@ Response:
 | GET    | `/health`       | Returns `{"status": "ok"}`                   |
 | POST   | `/v1/summarize` | Body: `{"text": str, "max_sentences": 1-10}` (default 3) |
 | GET    | `/`             | Landing page with a live playground          |
-| GET    | `/docs`         | Themed Swagger UI (light/dark)               |
+| GET    | `/docs`         | Dark-themed Swagger UI                      |
 | GET    | `/openapi.json` | OpenAPI schema                               |
 
 ## How the model works
