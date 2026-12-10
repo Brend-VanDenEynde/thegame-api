@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
@@ -103,19 +104,39 @@ def summarize_endpoint(request: Request, body: SummarizeRequest) -> SummarizeRes
 # Exempt from the API rate limit so that browsing the docs never uses up the
 # 10 requests/minute meant for /v1/summarize. They only serve static content.
 STATIC_DIR = Path(__file__).parent / "static"
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+# Cache busting: asset URLs carry a hash of the static files, so a CDN (e.g.
+# Cloudflare) can never serve a stale stylesheet together with a newer page.
+ASSET_VERSION = hashlib.sha1(
+    b"".join(p.read_bytes() for p in sorted(STATIC_DIR.rglob("*")) if p.is_file())
+).hexdigest()[:10]
+
+
+class CachedStaticFiles(StaticFiles):
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "public, max-age=86400"
+        return response
+
+
+def _page(name: str) -> HTMLResponse:
+    html = (STATIC_DIR / name).read_text(encoding="utf-8").replace("__V__", ASSET_VERSION)
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+
+
+app.mount("/static", CachedStaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.get("/", include_in_schema=False)
 @limiter.exempt
-def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+def index() -> HTMLResponse:
+    return _page("index.html")
 
 
 @app.get("/docs", include_in_schema=False)
 @limiter.exempt
-def docs() -> FileResponse:
-    return FileResponse(STATIC_DIR / "docs.html")
+def docs() -> HTMLResponse:
+    return _page("docs.html")
 
 
 @app.get("/openapi.json", include_in_schema=False)

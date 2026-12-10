@@ -160,3 +160,18 @@ def test_browsing_docs_does_not_use_rate_limit(client):
         assert client.get("/openapi.json").status_code == 200
         assert client.get("/").status_code == 200
     assert client.post("/v1/summarize", json={"text": TEXT}).status_code == 200
+
+
+@pytest.mark.parametrize("path", ["/", "/docs"])
+def test_pages_use_versioned_assets_and_are_not_cached(client, path):
+    r = client.get(path)
+    assert r.status_code == 200
+    assert "__V__" not in r.text
+    assert "/static/theme.css?v=" in r.text
+    assert r.headers["cache-control"] == "no-cache"
+
+
+def test_static_assets_have_cache_header(client):
+    r = client.get("/static/theme.css")
+    assert r.status_code == 200
+    assert "max-age" in r.headers["cache-control"]
