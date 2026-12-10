@@ -1,6 +1,5 @@
 ---
 title: TL;DR API
-emoji: 📝
 colorFrom: blue
 colorTo: indigo
 sdk: docker
