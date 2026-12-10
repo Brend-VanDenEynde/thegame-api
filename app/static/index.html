@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TL;DR API – free extractive text summarizer</title>
+<meta name="description" content="Free public API that summarizes text with TF-IDF. No LLM, no API key.">
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<style>
+  .hero { text-align: center; padding: 72px 0 36px; }
+  .pill { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 18px 0 14px; letter-spacing: -.03em; }
+  h1 span { background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text;
+    background-clip: text; color: transparent; }
+  .lead { max-width: 640px; margin: 0 auto 26px; color: var(--muted); font-size: 18px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 44px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .card .ic { font-size: 22px; margin-bottom: 8px; }
+  h2 { font-size: 26px; letter-spacing: -.02em; margin: 56px 0 16px; }
+  .play { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .play { grid-template-columns: 1fr; } }
+  textarea {
+    width: 100%; min-height: 260px; resize: vertical; padding: 14px; border-radius: 12px; font: 15px/1.55 inherit;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border); outline: none;
+  }
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .row { display: flex; align-items: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+  .row label { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  input[type=range] { accent-color: var(--accent); }
+  .count { font-size: 13px; color: var(--muted); margin-left: auto; }
+  .count.over { color: var(--err); font-weight: 600; }
+  .out { min-height: 260px; padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--border);
+    white-space: pre-wrap; }
+  .out.placeholder { color: var(--muted); }
+  .out.error { color: var(--err); border-color: var(--err); }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 12.5px; }
+  .tag { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+  pre { background: #0d1020; color: #d7dcf5; padding: 18px; border-radius: 12px; white-space: pre-wrap; word-break: break-word; font-size: 13.5px; line-height: 1.55; margin: 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  td, th { text-align: left; padding: 9px 4px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  footer { margin: 70px 0 40px; text-align: center; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="/"><span class="logo">T</span> TL;DR API</a>
+  <a class="link active" href="/">Playground</a>
+  <a class="link" href="/docs">API docs</a>
+  <a class="link" href="https://github.com/Brend-VanDenEynde/thegame-api" target="_blank" rel="noopener">GitHub</a>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle theme">🌙</button>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="pill">Free · No API key · No LLM</span>
+    <h1>Long text in.<br><span>Key sentences out.</span></h1>
+    <p class="lead">A tiny REST API that summarizes text by picking its most important sentences with TF-IDF and scikit-learn. Nothing is sent to an AI service, so it costs nobody anything.</p>
+    <div class="cta">
+      <a class="btn primary" href="#try">Try it now</a>
+      <a class="btn" href="/docs">Read the API docs</a>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="card"><div class="ic">⚡</div><h3>Fast</h3><p>Classic ML on CPU. Typical answers in a few milliseconds.</p></div>
+    <div class="card"><div class="ic">🔒</div><h3>Private by design</h3><p>No accounts, no keys, and your text is never stored.</p></div>
+    <div class="card"><div class="ic">🛡️</div><h3>Abuse-proof</h3><p>10 requests/min per IP, 20 000 characters max.</p></div>
+    <div class="card"><div class="ic">🧩</div><h3>Simple REST</h3><p>One POST endpoint, JSON in and out, CORS enabled.</p></div>
+  </section>
+
+  <h2 id="try">Playground</h2>
+  <section class="play">
+    <div class="card">
+      <textarea id="text" aria-label="Text to summarize" placeholder="Paste a long text here…"></textarea>
+      <div class="row">
+        <label>Sentences <input id="n" type="range" min="1" max="10" value="3"> <b id="nv">3</b></label>
+        <span class="count" id="count">0 / 20 000</span>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="go">Summarize</button>
+        <button class="btn" id="sample" type="button">Load sample</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="out placeholder" id="out" aria-live="polite">Your summary will appear here.</div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+
+  <h2>Use it from anywhere</h2>
+  <section class="grid2">
+    <div>
+<pre id="curl"></pre>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>Endpoint</th><th>Description</th></tr>
+        <tr><td><code>GET /health</code></td><td>Liveness check</td></tr>
+        <tr><td><code>POST /v1/summarize</code></td><td>Summarize text</td></tr>
+        <tr><td><code>GET /docs</code></td><td>Interactive API docs</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:14px;margin:14px 0 0">Limits: <b>20 000</b> characters, <b>1–10</b> sentences, <b>10</b> requests/minute per IP. Extractive only: it copies existing sentences and does not understand meaning.</p>
+    </div>
+  </section>
+
+  <footer>Built with FastAPI &amp; scikit-learn · MIT licensed</footer>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var SAMPLE = "The Amazon rainforest is the largest tropical rainforest in the world. It covers much of northwestern Brazil and extends into Colombia, Peru and other South American countries. The forest is home to millions of species of insects, plants, birds and other forms of life. Many of these species are found nowhere else on Earth. The Amazon also plays a crucial role in regulating the global climate by absorbing huge amounts of carbon dioxide. In recent decades, deforestation for farming and logging has destroyed large parts of the forest. Scientists warn that losing more of the rainforest could push the region past a tipping point. Protecting the Amazon is therefore important for biodiversity and for the climate of the whole planet. Indigenous communities have lived in the forest for thousands of years and are among its best protectors.";
+  var base = location.origin;
+
+  function curlText() {
+    return 'curl -X POST "' + base + '/v1/summarize" \\\n  -H "Content-Type: application/json" \\\n' +
+      "  -d '{\"text\": \"Cats are small animals. Cats like to sleep all day. Dogs bark loudly. Cats and dogs are common pets. The weather is nice.\", \"max_sentences\": 2}'";
+  }
+  $("curl").textContent = curlText();
+
+  function updateCount() {
+    var len = $("text").value.length, c = $("count");
+    c.textContent = len.toLocaleString("en-US").replace(/,/g, " ") + " / 20 000";
+    c.className = "count" + (len > 20000 ? " over" : "");
+  }
+  $("text").addEventListener("input", updateCount);
+  $("n").addEventListener("input", function () { $("nv").textContent = this.value; });
+  $("sample").onclick = function () { $("text").value = SAMPLE; updateCount(); };
+
+  function show(msg, cls) { var o = $("out"); o.textContent = msg; o.className = "out " + (cls || ""); }
+  function tag(t) { var s = document.createElement("span"); s.className = "tag"; s.textContent = t; $("meta").appendChild(s); }
+
+  $("go").onclick = function () {
+    var btn = this, text = $("text").value;
+    $("meta").textContent = "";
+    if (!text.trim()) { show("Please enter some text first.", "error"); return; }
+    if (text.length > 20000) { show("Text is longer than 20 000 characters.", "error"); return; }
+    btn.disabled = true; btn.textContent = "Summarizing…";
+    fetch("/v1/summarize", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, max_sentences: parseInt($("n").value, 10) }) })
+      .then(function (r) {
+        var remaining = r.headers.get("x-ratelimit-remaining");
+        return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d, remaining: remaining }; });
+      })
+      .then(function (res) {
+        if (res.ok) {
+          show(res.d.summary);
+          tag(res.d.input_chars + " chars in"); tag(res.d.method);
+          if (res.remaining !== null) tag(res.remaining + " requests left this minute");
+        } else if (res.status === 429) {
+          show("Too many requests. Please wait a minute and try again.", "error");
+        } else {
+          var d = res.d.detail;
+          show("Error " + res.status + ": " + (typeof d === "string" ? d : (d && d[0] && d[0].msg) || "invalid request"), "error");
+        }
+      })
+      .catch(function () { show("Network error. Is the API reachable?", "error"); })
+      .then(function () { btn.disabled = false; btn.textContent = "Summarize"; });
+  };
+})();
+</script>
+</body>
+</html>

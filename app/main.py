@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
@@ -49,6 +51,10 @@ app = FastAPI(
     title="TL;DR API",
     description="Free extractive text summarizer (TF-IDF + scikit-learn). No LLM, no API keys.",
     version="1.0.0",
+    # Docs are served by the custom routes below (themed UI, not rate limited).
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 app.state.limiter = limiter
 
@@ -91,3 +97,28 @@ def summarize_endpoint(request: Request, body: SummarizeRequest) -> SummarizeRes
         method=METHOD,
     )
 
+
+
+# --- Web UI: landing/playground, themed Swagger docs and OpenAPI schema ---
+# Exempt from the API rate limit so that browsing the docs never uses up the
+# 10 requests/minute meant for /v1/summarize. They only serve static content.
+STATIC_DIR = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+@limiter.exempt
+def index() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/docs", include_in_schema=False)
+@limiter.exempt
+def docs() -> FileResponse:
+    return FileResponse(STATIC_DIR / "docs.html")
+
+
+@app.get("/openapi.json", include_in_schema=False)
+@limiter.exempt
+def openapi_schema() -> JSONResponse:
+    return JSONResponse(app.openapi())

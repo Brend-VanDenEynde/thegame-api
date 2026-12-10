@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TL;DR API – Docs</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css">
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/swagger-theme.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="/"><span class="logo">T</span> TL;DR API</a>
+  <a class="link" href="/">Playground</a>
+  <a class="link active" href="/docs">API docs</a>
+  <a class="link" href="/openapi.json">OpenAPI JSON</a>
+  <a class="link" href="https://github.com/Brend-VanDenEynde/thegame-api" target="_blank" rel="noopener">GitHub</a>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle theme">🌙</button>
+</nav>
+<div class="wrap docs"><div id="swagger-ui"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+<script>
+  window.ui = SwaggerUIBundle({
+    url: "/openapi.json",
+    dom_id: "#swagger-ui",
+    deepLinking: true,
+    displayRequestDuration: true,
+    tryItOutEnabled: true,
+    docExpansion: "list",
+    defaultModelsExpandDepth: 0,
+    syntaxHighlight: { theme: "agate" }
+  });
+</script>
+</body>
+</html>

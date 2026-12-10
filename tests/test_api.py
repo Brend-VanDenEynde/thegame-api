@@ -139,3 +139,24 @@ def test_ratelimit_headers_present(client):
     assert r.status_code == 200
     assert "x-ratelimit-limit" in r.headers
     assert "x-ratelimit-remaining" in r.headers
+
+
+def test_landing_page_and_static_assets(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "TL;DR API" in r.text
+    assert client.get("/static/theme.css").status_code == 200
+    assert client.get("/static/swagger-theme.css").status_code == 200
+
+
+def test_openapi_schema_lists_endpoints(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    assert "/v1/summarize" in paths and "/health" in paths
+    assert "/docs" not in paths
+
+
+def test_browsing_docs_does_not_use_rate_limit(client):
+    for _ in range(15):
+        assert client.get("/docs").status_code == 200
+        assert client.get("/openapi.json").status_code == 200
+        assert client.get("/").status_code == 200
+    assert client.post("/v1/summarize", json={"text": TEXT}).status_code == 200

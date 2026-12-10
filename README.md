@@ -16,6 +16,8 @@ It is **extractive** and uses classic machine learning (scikit-learn TF-IDF). Th
 
 Public URL: `TODO` (fill in after deploying)
 
+Playground: `TODO/`
+
 Interactive docs (Swagger): `TODO/docs`
 
 ## Example
@@ -42,7 +44,9 @@ Response:
 |--------|-----------------|----------------------------------------------|
 | GET    | `/health`       | Returns `{"status": "ok"}`                   |
 | POST   | `/v1/summarize` | Body: `{"text": str, "max_sentences": 1-10}` (default 3) |
-| GET    | `/docs`         | Swagger UI                                   |
+| GET    | `/`             | Landing page with a live playground          |
+| GET    | `/docs`         | Themed Swagger UI (light/dark)               |
+| GET    | `/openapi.json` | OpenAPI schema                               |
 
 ## How the model works
 
@@ -82,7 +86,7 @@ pip install -r requirements-dev.txt   # use requirements.txt for runtime only
 uvicorn app.main:app --reload --port 7860
 ```
 
-Open http://localhost:7860/docs.
+Open http://localhost:7860/ for the playground or http://localhost:7860/docs for the API docs. The docs page loads Swagger UI from the jsDelivr CDN. `/`, `/docs`, `/openapi.json` and `/static` are not rate limited.
 
 With Docker:
 

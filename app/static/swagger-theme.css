@@ -1,0 +1,48 @@
+/* Restyle Swagger UI to match the site theme. */
+.docs { padding-bottom: 60px; }
+.swagger-ui { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); }
+.swagger-ui .topbar { display: none; }
+.swagger-ui .wrapper { padding: 0; max-width: 100%; }
+.swagger-ui .info { margin: 36px 0 24px; }
+.swagger-ui .info .title { color: var(--text); font-size: 38px; letter-spacing: -.02em; }
+.swagger-ui .info .title small { background: var(--accent); border-radius: 999px; padding: 2px 10px; }
+.swagger-ui .info p, .swagger-ui .info li, .swagger-ui .info a { color: var(--muted); font-size: 16px; }
+.swagger-ui .scheme-container { background: transparent; box-shadow: none; padding: 0 0 8px; }
+.swagger-ui .opblock-tag { color: var(--text); border-bottom: 1px solid var(--border); font-size: 20px; }
+.swagger-ui .opblock-tag:hover { background: transparent; }
+.swagger-ui .opblock {
+  border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
+  box-shadow: var(--shadow); margin: 0 0 14px; overflow: hidden;
+}
+.swagger-ui .opblock .opblock-summary { border: 0; padding: 10px 14px; }
+.swagger-ui .opblock .opblock-summary-method { border-radius: 8px; min-width: 70px; font-weight: 700; }
+.swagger-ui .opblock .opblock-summary-path, .swagger-ui .opblock .opblock-summary-description { color: var(--text); }
+.swagger-ui .opblock.opblock-get { background: color-mix(in srgb, #3b82f6 6%, var(--surface)); border-color: color-mix(in srgb, #3b82f6 35%, var(--border)); }
+.swagger-ui .opblock.opblock-post { background: color-mix(in srgb, #12a150 6%, var(--surface)); border-color: color-mix(in srgb, #12a150 35%, var(--border)); }
+.swagger-ui .opblock .opblock-section-header { background: var(--surface-2); box-shadow: none; border-bottom: 1px solid var(--border); }
+.swagger-ui .opblock .opblock-section-header h4, .swagger-ui .opblock-description-wrapper p,
+.swagger-ui .opblock-external-docs-wrapper p, .swagger-ui .opblock-title_normal p,
+.swagger-ui table thead tr td, .swagger-ui table thead tr th, .swagger-ui .parameter__name,
+.swagger-ui .parameter__type, .swagger-ui .response-col_status, .swagger-ui .response-col_description,
+.swagger-ui .tab li, .swagger-ui label, .swagger-ui .model, .swagger-ui .model-title,
+.swagger-ui section.models h4, .swagger-ui .responses-inner h4, .swagger-ui .responses-inner h5 { color: var(--text); }
+.swagger-ui .parameter__in, .swagger-ui .prop-format, .swagger-ui .response-col_links { color: var(--muted); }
+.swagger-ui table thead tr td, .swagger-ui table thead tr th { border-bottom: 1px solid var(--border); }
+.swagger-ui .btn { border-radius: 10px; font-weight: 600; box-shadow: none; border-color: var(--border); color: var(--text); background: var(--surface); }
+.swagger-ui .btn.execute { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: 0; color: #fff; }
+.swagger-ui .btn.cancel { color: var(--err); border-color: var(--err); }
+.swagger-ui .btn.try-out__btn { border-color: var(--accent); color: var(--accent); }
+.swagger-ui input[type=text], .swagger-ui textarea, .swagger-ui select {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+}
+.swagger-ui textarea.body-param__text { min-height: 150px; font-family: var(--mono); }
+.swagger-ui .highlight-code > .microlight, .swagger-ui .microlight { border-radius: 10px; }
+.swagger-ui .responses-table .response-col_status { font-weight: 700; }
+.swagger-ui .model-box, .swagger-ui section.models { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.swagger-ui section.models h4 { border-bottom: 0; }
+.swagger-ui .model-toggle:after { filter: var(--icon-filter, none); }
+.swagger-ui svg:not(:root) { fill: var(--muted); }
+.swagger-ui .opblock-summary-control:focus { outline: none; }
+:root[data-theme="dark"] .swagger-ui .opblock-body pre.microlight { background: #0b0e19 !important; }
+:root[data-theme="dark"] .swagger-ui .markdown code, :root[data-theme="dark"] .swagger-ui .renderedMarkdown code { background: var(--surface-2); color: var(--text); }
+:root[data-theme="dark"] .swagger-ui .loading-container .loading:after { color: var(--text); }
