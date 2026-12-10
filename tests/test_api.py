@@ -117,3 +117,25 @@ def test_client_ip_header_takes_precedence(monkeypatch):
     assert main.client_ip(both) == "5.5.5.5"
     # header missing -> falls back to X-Forwarded-For handling
     assert main.client_ip(make({"x-forwarded-for": "6.6.6.6, 7.7.7.7"})) == "7.7.7.7"
+
+
+def test_oversized_body_413(client):
+    r = client.post("/v1/summarize", content=b"x" * (300 * 1024), headers={"Content-Type": "application/json"})
+    assert r.status_code == 413
+    assert "too large" in r.json()["detail"]
+
+
+def test_chunked_oversized_body_413(client):
+    def chunks():
+        for _ in range(40):
+            yield b"x" * 10_000
+
+    r = client.post("/v1/summarize", content=chunks(), headers={"Content-Type": "application/json"})
+    assert r.status_code == 413
+
+
+def test_ratelimit_headers_present(client):
+    r = client.post("/v1/summarize", json={"text": TEXT})
+    assert r.status_code == 200
+    assert "x-ratelimit-limit" in r.headers
+    assert "x-ratelimit-remaining" in r.headers

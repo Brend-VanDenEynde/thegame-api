@@ -9,6 +9,7 @@ from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
+from .middleware import BodySizeLimitMiddleware
 from .schemas import ErrorResponse, HealthResponse, SummarizeRequest, SummarizeResponse
 from .summarizer import METHOD, summarize
 
@@ -42,7 +43,7 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-limiter = Limiter(key_func=client_ip, default_limits=[RATE_LIMIT])
+limiter = Limiter(key_func=client_ip, default_limits=[RATE_LIMIT], headers_enabled=True)
 
 app = FastAPI(
     title="TL;DR API",
@@ -63,6 +64,7 @@ def rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse
 
 
 app.add_middleware(SlowAPIMiddleware)
+app.add_middleware(BodySizeLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
