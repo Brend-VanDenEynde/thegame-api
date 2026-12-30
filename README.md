@@ -13,16 +13,16 @@ license: mit
 A free, public REST API that summarizes long text by picking its most important sentences.
 It is **extractive** and uses classic machine learning (scikit-learn TF-IDF). There is **no LLM, no external AI service and no API key**, so nobody can run up a bill by abusing it.
 
-Public URL: `TODO` (fill in after deploying)
+Public URL: https://api-tldr.vandeneyndebrend.dev
 
-Playground: `TODO/`
+Playground: https://api-tldr.vandeneyndebrend.dev/
 
-Interactive docs (Swagger): `TODO/docs`
+Interactive docs (Swagger): https://api-tldr.vandeneyndebrend.dev/docs
 
 ## Example
 
 ```bash
-curl -X POST "TODO/v1/summarize" \
+curl -X POST "https://api-tldr.vandeneyndebrend.dev/v1/summarize" \
   -H "Content-Type: application/json" \
   -d '{"text": "Cats are small animals. Cats like to sleep all day. Dogs bark loudly. Cats and dogs are common pets. The weather is nice.", "max_sentences": 2}'
 ```
